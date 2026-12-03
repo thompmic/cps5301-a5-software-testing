@@ -1,0 +1,23 @@
+# Runs your tests on every push. The job fails when cart.py has been changed or when any test fails.
+stages:
+  - test
+
+test:
+  stage: test
+  image: python:3.12-slim
+  interruptible: true
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  cache:
+    key: pip
+    paths:
+      - .cache/pip
+  script:
+    - echo "43fba5aa042e077ffe445326c024273529c9cb00e14cd3da84a6a96f512896f2  cart.py" | sha256sum -c - || { echo "cart.py differs from the original. Restore it."; exit 1; }
+    - pip install -q -r requirements.txt
+    - pytest -v --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
