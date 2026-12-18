@@ -67,3 +67,55 @@ def test_adding_exactly_the_stock_is_allowed(catalog):
     cart = Cart(catalog)
     cart.add("Sour Worms", 5)
     assert cart.items == {"Sour Worms": 5}
+
+
+# A candy that isn't in the catalog should raise KeyError.
+def test_adding_a_candy_not_in_the_catalog_raises_key_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(KeyError):
+        cart.add("Jelly Beans", 1)
+
+
+# Zero units makes no sense, so I expect ValueError.
+def test_adding_zero_raises_value_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(ValueError):
+        cart.add("Gummy Bears", 0)
+
+
+# A negative quantity is also less than 1, so ValueError too.
+def test_adding_a_negative_quantity_raises_value_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(ValueError):
+        cart.add("Gummy Bears", -2)
+
+
+# Asking for one more than the stock in a single add should fail.
+def test_adding_more_than_the_stock_raises_value_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(ValueError):
+        cart.add("Sour Worms", 6)
+
+
+# Rock Candy has 0 in stock, so even one unit is too many.
+def test_adding_a_sold_out_candy_raises_value_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(ValueError):
+        cart.add("Rock Candy", 1)
+
+
+# The stock limit counts what's already in the cart: 3 + 3 = 6
+# Sour Worms, but only 5 are in stock, so the second add should fail.
+def test_adding_past_the_stock_across_two_adds_raises_value_error(catalog):
+    cart = Cart(catalog)
+    cart.add("Sour Worms", 3)
+    with pytest.raises(ValueError):
+        cart.add("Sour Worms", 3)
+
+
+# When the candy is unknown AND the quantity is bad, the spec says
+# KeyError wins, so I check KeyError comes out and not ValueError.
+def test_unknown_candy_with_a_bad_quantity_raises_key_error_first(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(KeyError):
+        cart.add("Jelly Beans", 0)
