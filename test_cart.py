@@ -152,3 +152,41 @@ def test_removing_from_an_empty_cart_raises_key_error(catalog):
     cart = Cart(catalog)
     with pytest.raises(KeyError):
         cart.remove("Gummy Bears")
+
+
+# If add fails on an unknown candy, the cart should be exactly
+# what it was before.
+def test_a_failed_add_of_an_unknown_candy_leaves_the_cart_unchanged(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    with pytest.raises(KeyError):
+        cart.add("Jelly Beans", 1)
+    assert cart.items == {"Gummy Bears": 2}
+
+
+# Same idea for a bad quantity: nothing should change.
+def test_a_failed_add_of_zero_leaves_the_cart_unchanged(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    with pytest.raises(ValueError):
+        cart.add("Gummy Bears", 0)
+    assert cart.items == {"Gummy Bears": 2}
+
+
+# Going over the stock should fail and keep the 3 Sour Worms
+# that were already in the cart.
+def test_a_failed_add_over_the_stock_leaves_the_cart_unchanged(catalog):
+    cart = Cart(catalog)
+    cart.add("Sour Worms", 3)
+    with pytest.raises(ValueError):
+        cart.add("Sour Worms", 3)
+    assert cart.items == {"Sour Worms": 3}
+
+
+# A failed remove shouldn't touch what's already in the cart.
+def test_a_failed_remove_leaves_the_cart_unchanged(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    with pytest.raises(KeyError):
+        cart.remove("Lollipop")
+    assert cart.items == {"Gummy Bears": 2}
