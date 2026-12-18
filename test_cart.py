@@ -190,3 +190,45 @@ def test_a_failed_remove_leaves_the_cart_unchanged(catalog):
     with pytest.raises(KeyError):
         cart.remove("Lollipop")
     assert cart.items == {"Gummy Bears": 2}
+
+
+# Nothing in the cart means the subtotal is 0.
+def test_the_subtotal_of_an_empty_cart_is_zero(catalog):
+    cart = Cart(catalog)
+    assert cart.subtotal() == 0
+
+
+# 2 Gummy Bears at 399 + 3 Lollipops at 100 = 798 + 300 = 1098.
+def test_the_subtotal_adds_price_times_quantity_for_every_candy(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    cart.add("Lollipop", 3)
+    assert cart.subtotal() == 1098
+
+
+# An empty cart totals 0, with no shipping fee added.
+def test_an_empty_cart_totals_zero(catalog):
+    cart = Cart(catalog)
+    assert cart.total() == 0
+
+
+# 34 Lollipops = 3400, under 3500, so shipping 599 is added.
+def test_the_total_adds_shipping_under_3500(catalog):
+    cart = Cart(catalog)
+    cart.add("Lollipop", 34)
+    assert cart.total() == 3999
+
+
+# 35 Lollipops = exactly 3500. The spec says "3500 or more"
+# ships free, so the total should stay 3500.
+def test_shipping_is_free_at_exactly_3500(catalog):
+    cart = Cart(catalog)
+    cart.add("Lollipop", 35)
+    assert cart.total() == 3500
+
+
+# 3 Chocolate Bars = 3750, over 3500, so no shipping.
+def test_shipping_is_free_over_3500(catalog):
+    cart = Cart(catalog)
+    cart.add("Chocolate Bar", 3)
+    assert cart.total() == 3750
