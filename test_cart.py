@@ -119,3 +119,36 @@ def test_unknown_candy_with_a_bad_quantity_raises_key_error_first(catalog):
     cart = Cart(catalog)
     with pytest.raises(KeyError):
         cart.add("Jelly Beans", 0)
+
+
+# I add a candy, remove it, and expect the cart to be empty again.
+def test_removing_a_candy_takes_it_out_of_the_cart(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    cart.remove("Gummy Bears")
+    assert cart.items == {}
+
+
+# Removing one candy should leave the other candies alone.
+def test_removing_a_candy_keeps_the_other_candies(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    cart.add("Lollipop", 4)
+    cart.remove("Gummy Bears")
+    assert cart.items == {"Lollipop": 4}
+
+
+# Lollipop is in the catalog but not in this cart, so remove
+# should raise KeyError.
+def test_removing_a_candy_not_in_the_cart_raises_key_error(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 1)
+    with pytest.raises(KeyError):
+        cart.remove("Lollipop")
+
+
+# Removing from an empty cart should also raise KeyError.
+def test_removing_from_an_empty_cart_raises_key_error(catalog):
+    cart = Cart(catalog)
+    with pytest.raises(KeyError):
+        cart.remove("Gummy Bears")
