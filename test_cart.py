@@ -21,3 +21,49 @@ def test_adding_a_candy_puts_it_in_the_cart(catalog):
     cart.add("Gummy Bears", 2)
     assert cart.items == {"Gummy Bears": 2}
     assert cart.subtotal() == 798
+
+
+# I check that a brand new cart starts with nothing in it.
+def test_a_new_cart_is_empty(catalog):
+    cart = Cart(catalog)
+    assert cart.items == {}
+
+
+# I check that add() without a quantity adds just one unit.
+def test_add_without_a_quantity_adds_one(catalog):
+    cart = Cart(catalog)
+    cart.add("Lollipop")
+    assert cart.items == {"Lollipop": 1}
+
+
+# I add the same candy twice to make sure the quantity grows
+# instead of being replaced.
+def test_adding_a_candy_already_in_the_cart_increases_its_quantity(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 2)
+    cart.add("Gummy Bears", 3)
+    assert cart.items == {"Gummy Bears": 5}
+
+
+# I add two different candies to see both end up in the cart.
+def test_adding_different_candies_keeps_each_one(catalog):
+    cart = Cart(catalog)
+    cart.add("Gummy Bears", 1)
+    cart.add("Sour Worms", 2)
+    assert cart.items == {"Gummy Bears": 1, "Sour Worms": 2}
+
+
+# The spec says the cart only reads the catalog, so I copy it
+# first and check it's still the same after adding.
+def test_adding_does_not_change_the_catalog(catalog):
+    before = dict(catalog)
+    cart = Cart(catalog)
+    cart.add("Sour Worms", 5)
+    assert catalog == before
+
+
+# I add exactly the whole stock, which should be allowed.
+def test_adding_exactly_the_stock_is_allowed(catalog):
+    cart = Cart(catalog)
+    cart.add("Sour Worms", 5)
+    assert cart.items == {"Sour Worms": 5}
